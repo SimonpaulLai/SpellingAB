@@ -55,31 +55,42 @@ html, body {
 /* 全局版面：上（空白）中（panel）下（footer） */
 body {
   margin: 0;
-  height: 100vh;                 /* 以螢幕高度為基準 */
-  display: grid;
+  min-height: 100vh;
+  height: 100dvh; /* 支援動態高度，避開網址列 */
+  display: flex; /* 改用 Flex */
+  flex-direction: column;
+  justify-content: space-between; /* 讓 footer 被推到底部 */
   grid-template-rows: 1fr auto;  /* 上方自動填滿，中間panel居中，footer固定 */
   background: var(--bg);
   font-family: 'Segoe UI','Orbitron','Helvetica Neue',sans-serif;
   overflow: hidden;              /* 避免多餘捲軸 */
+  
+  /* 防止手機上的下拉重整或左右滑動 */
+  overscroll-behavior: none;
+  touch-action: manipulation;
 }
 
 /* Panel */
 .container {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -56%); /* 稍微往上，留出 footer 空間 */
+  position: relative; 
+  top: auto;
+  left: auto;
+  transform: none;
+  margin: auto; /* 自動居中 */
   background: var(--panel);
   border-radius: clamp(10px, 2vw, 18px);
   box-shadow: var(--shadow-lg);
   text-align: center;
   padding: clamp(20px, 4vw, 40px);
-  width: min(90vw, 520px);
-  max-height: 80vh;
+  width: min(92vw, 520px); /* 手機上寬度給多一點 (90 -> 92) */
+  max-height: none; /* 移除高度限制，避免內容被切 */
   display: flex;
   flex-direction: column;
   justify-content: center;
   z-index: 10;
+
+  /* 增加底部間距，避免被鍵盤或 footer 擠壓 */
+  margin-bottom: clamp(60px, 15vh, 100px);
 }
 
 h1 {
@@ -211,14 +222,14 @@ h1 {
 }
 .keyboard-row {
   display: flex;
-  gap: clamp(4px, 1vw, 10px);
-  margin-bottom: clamp(1px, 0.5vw, 2px);
+  gap: clamp(6px, 1.5vw, 12px); /* 稍微加大間距 */
+  margin-bottom: clamp(6px, 1vw, 8px);
 }
 
 /* Keycaps */
 .letter-btn {
-  width: clamp(36px, 6vw, 50px);
-  height: clamp(36px, 6vw, 50px);
+  width: clamp(42px, 6vw, 54px);
+  height: clamp(48px, 6.5vw, 60px); /* 高度稍微拉高一點比較好按 */
   font-size: clamp(1.12rem, 2.8vw, 1.4rem);
   font-weight: bold;
   background: var(--key-bg);
@@ -231,6 +242,11 @@ h1 {
   user-select: none;
   outline: none;
   box-shadow: 0 0.3vw 1vw rgba(25,25,25,.1);
+
+  /* 行動裝置優化 */
+  touch-action: manipulation; /* 禁止雙擊放大，加速點擊反應 */
+  -webkit-tap-highlight-color: transparent; /* 移除點擊時的灰色背景 */
+  user-select: none; /* 防止長按選取文字 */
 }
 .letter-btn:active {
   transform: scale(.93);
@@ -454,6 +470,11 @@ h1 {
   font-size: 0.85rem;
   color: var(--muted);
   box-shadow: 0 -4px 12px rgba(0,0,0,0.4);
+
+  /* 加入 Safe Area Padding */
+  padding-bottom: calc(8px + env(safe-area-inset-bottom)); 
+  height: auto; /* 讓高度自動適應 padding */
+  min-height: 8%;
 }
 .footer-info {
   opacity: 0.7;
